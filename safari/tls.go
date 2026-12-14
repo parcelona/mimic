@@ -5,7 +5,7 @@ import (
 
 	tlsx "github.com/saucesteals/tlsx"
 
-	"github.com/saucesteals/mimic/v2/wire"
+	"github.com/parcelona/mimic/v2/wire"
 )
 
 func clientHello(initial bool, platform Platform) (*wire.ClientHelloProfile, error) {

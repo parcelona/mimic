@@ -1,20 +1,23 @@
 # Mimic
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/saucesteals/mimic/v2.svg)](https://pkg.go.dev/github.com/saucesteals/mimic/v2)
+[![Go Reference](https://pkg.go.dev/badge/github.com/parcelona/mimic/v2.svg)](https://pkg.go.dev/github.com/parcelona/mimic/v2)
+
+This fork of [saucesteals/mimic](https://github.com/saucesteals/mimic) uses the
+`github.com/parcelona/mimic/v2` module path. Import the browser packages from the same fork.
 
 Browser impersonation for Go's `net/http`. Chromium, Firefox and Safari profiles
 for TLS, HTTP/2 and request headers, behind a standard `http.RoundTripper`.
 Go's `http.Transport` still owns connection pooling, flow control, retries and
 cancellation. Keep your `http.Client`, cookie jar, middleware and `httptrace`.
 
-[API reference](https://pkg.go.dev/github.com/saucesteals/mimic/v2) · [Usage](#usage) · [Configuration](#configuration)
+[API reference](https://pkg.go.dev/github.com/parcelona/mimic/v2) · [Usage](#usage) · [Configuration](#configuration)
 
 ## Install
 
 Requires Go 1.27.2 or later.
 
 ```sh
-go get github.com/saucesteals/mimic/v2@v2.0.0
+go get github.com/parcelona/mimic/v2@main
 ```
 
 From v1.1 betas, add `/v2` to Mimic import paths. From v1.0.x, also switch
@@ -30,15 +33,15 @@ package main
 import (
 	"net/http"
 
-	"github.com/saucesteals/mimic/v2"
-	"github.com/saucesteals/mimic/v2/chromium"
+	"github.com/parcelona/mimic/v2"
+	"github.com/parcelona/mimic/v2/chromium"
 )
 
 func main() {
 	// Firefox and Safari profiles are available via firefox.New and safari.New.
 	profile, err := chromium.New(chromium.Config{
 		Brand:    chromium.Chrome, // or chromium.Brave, chromium.Edge
-		Version:  "154.0.0.0",
+		Version:  "159.0.0.0",
 		Platform: chromium.Mac, // or chromium.Windows, chromium.Linux, chromium.Android
 	})
 	if err != nil {
