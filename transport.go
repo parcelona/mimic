@@ -242,6 +242,7 @@ func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		r.Header = make(http.Header)
 	}
 	profileEncoding := false
+	defaultedPriority := false
 defaults:
 	for k, v := range t.profile.Headers {
 		for present := range r.Header {
@@ -252,6 +253,9 @@ defaults:
 		if strings.EqualFold(k, "Accept-Encoding") {
 			k = "Accept-Encoding"
 			profileEncoding = true
+		}
+		if strings.EqualFold(k, "Priority") {
+			defaultedPriority = true
 		}
 		r.Header[k] = append([]string(nil), v...)
 	}
@@ -285,6 +289,9 @@ defaults:
 	order := t.profile.orderedHeaders(r.Header.Get("Sec-Fetch-Mode"))
 	r = r.WithContext(httptrace.WithClientTrace(r.Context(), &httptrace.ClientTrace{
 		GotConn: func(info httptrace.GotConnInfo) {
+			if defaultedPriority && !negotiatedHTTP2(info.Conn) {
+				r.Header.Del("Priority")
+			}
 			if c, ok := info.Conn.(interface{ Begin([]string) }); ok {
 				c.Begin(order)
 			}
@@ -299,6 +306,13 @@ defaults:
 	}
 
 	return resp, err
+}
+
+func negotiatedHTTP2(conn net.Conn) bool {
+	if state, ok := conn.(interface{ ConnectionState() tls.ConnectionState }); ok {
+		return state.ConnectionState().NegotiatedProtocol == "h2"
+	}
+	return false
 }
 
 // CloseIdleConnections closes idle connections in the stock transport.

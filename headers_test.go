@@ -39,7 +39,6 @@ func TestChromiumNavigationHeaderDefaults(t *testing.T) {
 	defaults := map[string]string{
 		"Accept":                    testChromeAccept,
 		"Accept-Language":           "en-US,en;q=0.9",
-		"Priority":                  "u=0, i",
 		"Sec-Fetch-Dest":            "document",
 		"Sec-Fetch-Mode":            "navigate",
 		"Sec-Fetch-Site":            "none",
@@ -66,6 +65,13 @@ func TestChromiumNavigationHeaderDefaults(t *testing.T) {
 				if got := captured.headers.Get(name); got != want {
 					t.Errorf("default %s = %q, want %q", name, got, want)
 				}
+			}
+			wantPriority := ""
+			if major == 2 {
+				wantPriority = "u=0, i"
+			}
+			if got := captured.headers.Get("Priority"); got != wantPriority {
+				t.Errorf("default Priority = %q, want %q", got, wantPriority)
 			}
 
 			captured = captureRequest(t, profile, major, func(req *http.Request) {
@@ -109,7 +115,6 @@ func TestChromiumNavigationHeaderOrder(t *testing.T) {
 		"sec-fetch-dest",
 		"accept-encoding",
 		"accept-language",
-		"priority",
 	}
 	t.Run("HTTP1", func(t *testing.T) {
 		captured := captureRequest(t, profile, 1, nil)
@@ -120,7 +125,7 @@ func TestChromiumNavigationHeaderOrder(t *testing.T) {
 	})
 	t.Run("HTTP2", func(t *testing.T) {
 		captured := captureRequest(t, profile, 2, nil)
-		want := append([]string{":method", ":authority", ":scheme", ":path"}, regular...)
+		want := append([]string{":method", ":authority", ":scheme", ":path"}, append(regular, "priority")...)
 		if got := rawHTTP2HeaderNames(t, captured.raw); !slices.Equal(got, want) {
 			t.Fatalf("HTTP/2 header order = %v, want %v", got, want)
 		}
