@@ -148,6 +148,26 @@ func NewTransport(options Config) (Transport, error) {
 			raw.Close()
 			return nil, errors.New("mimic: nil ClientHello profile")
 		}
+		nextProtos := []string{"h2", "http/1.1"}
+		if tr.Protocols != nil {
+			nextProtos = nil
+			if tr.Protocols.HTTP2() {
+				nextProtos = append(nextProtos, "h2")
+			}
+			if tr.Protocols.HTTP1() {
+				nextProtos = append(nextProtos, "http/1.1")
+			}
+		}
+		if !slices.Contains(nextProtos, "h2") {
+			// Chrome omits ALPS when HTTP/2 is disabled. Keeping the profile's
+			// h2 application settings would alter the ClientHello fingerprint.
+			filtered := *hello
+			filtered.Extensions = slices.DeleteFunc(slices.Clone(hello.Extensions), func(ext wire.ClientHelloExtension) bool {
+				return ext.ID == 17513 || ext.ID == 17613
+			})
+			filtered.ApplicationSettings = nil
+			hello = &filtered
+		}
 		localSettings, err := wire.ParseHTTP2Settings(hello.ApplicationSettings["h2"])
 		if err != nil {
 			raw.Close()
@@ -188,16 +208,7 @@ func NewTransport(options Config) (Transport, error) {
 				return nil, err
 			}
 		}
-		config.NextProtos = []string{"h2", "http/1.1"}
-		if tr.Protocols != nil {
-			config.NextProtos = nil
-			if tr.Protocols.HTTP2() {
-				config.NextProtos = append(config.NextProtos, "h2")
-			}
-			if tr.Protocols.HTTP1() {
-				config.NextProtos = append(config.NextProtos, "http/1.1")
-			}
-		}
+		config.NextProtos = nextProtos
 		c := tlsx.Client(raw, config)
 		return handshaker(c, c.HandshakeContext, func() tls.ConnectionState {
 			return c.ConnectionState().Standard()
