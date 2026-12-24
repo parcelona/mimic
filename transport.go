@@ -37,7 +37,9 @@ type Config struct {
 	// TLSClientConfig applies only to HTTPS proxies, not origin connections.
 	HTTP *http.Transport
 	// TLS configures origin connections. Nil uses default TLS settings.
-	// Profile owns ALPN and Compatibility.
+	// Profile owns ALPN and Compatibility. When ClientSessionCache is nil and
+	// SessionTicketsDisabled is false, the transport shares a session cache
+	// across connections so ticket-enabled profiles resume like a browser.
 	TLS *tlsx.Config
 }
 
@@ -67,6 +69,9 @@ func NewTransport(options Config) (Transport, error) {
 	cfg := &tlsx.Config{}
 	if options.TLS != nil {
 		cfg = options.TLS.Clone()
+	}
+	if cfg.ClientSessionCache == nil && !cfg.SessionTicketsDisabled {
+		cfg.ClientSessionCache = tlsx.NewLRUClientSessionCache(64)
 	}
 	if cfg.Compatibility != nil {
 		return nil, errors.New("mimic: browser profiles own TLS compatibility")

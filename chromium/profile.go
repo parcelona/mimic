@@ -134,16 +134,26 @@ func New(config Config) (*mimic.Profile, error) {
 		ClientHello: getSpec,
 		HTTP2:       http2Profile(majorVersionNumber),
 		Headers: http.Header{
-			"Accept-Encoding":    {acceptEncoding},
-			"Sec-Ch-Ua":          {clientHintUA(brand, majorVersion, majorVersionNumber)},
-			"Sec-Ch-Ua-Mobile":   {mobile},
-			"Sec-Ch-Ua-Platform": {fmt.Sprintf("%q", platformName)},
-			"User-Agent":         {userAgent},
+			"Accept":                    {chromeNavigationAccept},
+			"Accept-Encoding":           {acceptEncoding},
+			"Accept-Language":           {"en-US,en;q=0.9"},
+			"Priority":                  {"u=0, i"},
+			"Sec-Ch-Ua":                 {clientHintUA(brand, majorVersion, majorVersionNumber)},
+			"Sec-Ch-Ua-Mobile":          {mobile},
+			"Sec-Ch-Ua-Platform":        {fmt.Sprintf("%q", platformName)},
+			"Sec-Fetch-Dest":            {"document"},
+			"Sec-Fetch-Mode":            {"navigate"},
+			"Sec-Fetch-Site":            {"none"},
+			"Sec-Fetch-User":            {"?1"},
+			"Upgrade-Insecure-Requests": {"1"},
+			"User-Agent":                {userAgent},
 		},
 		HeaderOrder:         slices.Clone(chromeHeaderOrder),
 		ResourceHeaderOrder: slices.Clone(chromeResourceHeaderOrder),
 	}, nil
 }
+
+const chromeNavigationAccept = "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
 
 var chromeHeaderOrder = []string{
 	"host",
